@@ -1,0 +1,33 @@
+{
+  "subsection": "n900_sub658",
+  "n_samples": 128,
+  "pca_optimal_n": 5,
+  "pca_n_components": 62,
+  "best_window": {
+    "4": {
+      "cluster": 4,
+      "center_loc": [
+        449,
+        170
+      ],
+      "center_indice": 33,
+      "window_points": [
+        16,
+        32,
+        48,
+        17,
+        33,
+        49,
+        18,
+        34,
+        50
+      ],
+      "window_mean": 6.431714309379246,
+      "window_variance": 2.0269169450479456,
+      "metric": 8.458631254427193,
+      "w1": 1,
+      "w2": 1
+    }
+  },
+  "nmi": 0.19785036501087236
+}

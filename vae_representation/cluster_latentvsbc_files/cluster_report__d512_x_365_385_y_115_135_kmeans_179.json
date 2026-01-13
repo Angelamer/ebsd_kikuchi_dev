@@ -1,0 +1,19 @@
+{
+  "method": "kmeans",
+  "k": 3,
+  "n_points": 400,
+  "figure": "cluster_latentvsbc_files/cluster_latent_bc__d512_x_365_385_y_115_135_kmeans_179.png",
+  "assignments_csv": "cluster_latentvsbc_files/cluster_assignments__d512_x_365_385_y_115_135_kmeans_179.csv",
+  "cluster_colors": [
+    "#d62728",
+    "#1f77b4",
+    "#2ca02c",
+    "#ff7f0e",
+    "#9467bd",
+    "#8c564b",
+    "#e377c2",
+    "#7f7f7f",
+    "#bcbd22",
+    "#17becf"
+  ]
+}

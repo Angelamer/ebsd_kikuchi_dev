@@ -1,0 +1,129 @@
+{
+  "subsection": "n144_sub33",
+  "n_samples": 902,
+  "pca_optimal_n": 6,
+  "pca_n_components": 39,
+  "best_window": {
+    "1": {
+      "cluster": 1,
+      "center_loc": [
+        388,
+        64
+      ],
+      "center_indice": 839,
+      "window_points": [
+        797,
+        838,
+        879,
+        798,
+        839,
+        880,
+        799,
+        840,
+        881
+      ],
+      "window_mean": 4.798752765662794,
+      "window_variance": 0.2505399883181949,
+      "metric": 5.049292753980989,
+      "w1": 1,
+      "w2": 1
+    },
+    "2": {
+      "cluster": 2,
+      "center_loc": [
+        384,
+        47
+      ],
+      "center_indice": 138,
+      "window_points": [
+        96,
+        137,
+        178,
+        97,
+        138,
+        179,
+        98,
+        139,
+        180
+      ],
+      "window_mean": 4.3483728784239295,
+      "window_variance": 0.3630468279164798,
+      "metric": 4.7114197063404095,
+      "w1": 1,
+      "w2": 1
+    },
+    "3": {
+      "cluster": 3,
+      "center_loc": [
+        373,
+        64
+      ],
+      "center_indice": 824,
+      "window_points": [
+        782,
+        823,
+        864,
+        783,
+        824,
+        865,
+        784,
+        825,
+        866
+      ],
+      "window_mean": 4.65499264110787,
+      "window_variance": 0.187691746104857,
+      "metric": 4.842684387212727,
+      "w1": 1,
+      "w2": 1
+    },
+    "4": {
+      "cluster": 4,
+      "center_loc": [
+        407,
+        49
+      ],
+      "center_indice": 243,
+      "window_points": [
+        201,
+        242,
+        283,
+        202,
+        243,
+        284,
+        203,
+        244,
+        285
+      ],
+      "window_mean": 5.056203869538933,
+      "window_variance": 0.4418861283221636,
+      "metric": 5.498089997861097,
+      "w1": 1,
+      "w2": 1
+    },
+    "5": {
+      "cluster": 5,
+      "center_loc": [
+        371,
+        49
+      ],
+      "center_indice": 207,
+      "window_points": [
+        165,
+        206,
+        247,
+        166,
+        207,
+        248,
+        167,
+        208,
+        249
+      ],
+      "window_mean": 4.194397059449224,
+      "window_variance": 0.32120141532298574,
+      "metric": 4.51559847477221,
+      "w1": 1,
+      "w2": 1
+    }
+  },
+  "nmi": 0.20486100557347375
+}

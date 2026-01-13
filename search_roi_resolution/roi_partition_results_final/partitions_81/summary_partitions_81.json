@@ -1,0 +1,8 @@
+{
+  "partitions": 81,
+  "n_side": 9,
+  "n_subsections": 81,
+  "mean_nmi": 0.054644273221318394,
+  "valid_subsections": 81,
+  "mean_pca_k": 12.530864197530864
+}

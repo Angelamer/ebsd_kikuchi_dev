@@ -1,0 +1,105 @@
+{
+  "subsection": "n900_sub451",
+  "n_samples": 128,
+  "pca_optimal_n": 8,
+  "pca_n_components": 51,
+  "best_window": {
+    "1": {
+      "cluster": 1,
+      "center_loc": [
+        22,
+        125
+      ],
+      "center_indice": 86,
+      "window_points": [
+        69,
+        85,
+        101,
+        70,
+        86,
+        102,
+        71,
+        87,
+        103
+      ],
+      "window_mean": 5.744547305403497,
+      "window_variance": 5.456012846907316e-11,
+      "metric": 5.744547305458057,
+      "w1": 1,
+      "w2": 1
+    },
+    "2": {
+      "cluster": 2,
+      "center_loc": [
+        30,
+        126
+      ],
+      "center_indice": 110,
+      "window_points": [
+        93,
+        109,
+        125,
+        94,
+        110,
+        126,
+        95,
+        111,
+        127
+      ],
+      "window_mean": 3.741656295304734,
+      "window_variance": 7.174338921803256e-13,
+      "metric": 3.7416562953054515,
+      "w1": 1,
+      "w2": 1
+    },
+    "3": {
+      "cluster": 3,
+      "center_loc": [
+        18,
+        126
+      ],
+      "center_indice": 98,
+      "window_points": [
+        81,
+        97,
+        113,
+        82,
+        98,
+        114,
+        83,
+        99,
+        115
+      ],
+      "window_mean": 6.2449115970006925,
+      "window_variance": 2.7792708593659125e-09,
+      "metric": 6.244911599779964,
+      "w1": 1,
+      "w2": 1
+    },
+    "5": {
+      "cluster": 5,
+      "center_loc": [
+        25,
+        126
+      ],
+      "center_indice": 105,
+      "window_points": [
+        88,
+        104,
+        120,
+        89,
+        105,
+        121,
+        90,
+        106,
+        122
+      ],
+      "window_mean": 3.7416556363287734,
+      "window_variance": 1.2975935178584802e-12,
+      "metric": 3.741655636330071,
+      "w1": 1,
+      "w2": 1
+    }
+  },
+  "nmi": 0.26076831435286185
+}

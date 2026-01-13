@@ -1,0 +1,23 @@
+{
+  "method": "gmm",
+  "k": 6,
+  "scores": {
+    "criterion": "bic",
+    "value": -12528.174330253536
+  },
+  "n_points": 4900,
+  "figure": "cluster_latentvsbc_files/cluster_latent_bc__d512_x_230_300_y_20_90_gmm_289.png",
+  "assignments_csv": "cluster_latentvsbc_files/cluster_assignments__d512_x_230_300_y_20_90_gmm_289.csv",
+  "cluster_colors": [
+    "#d62728",
+    "#1f77b4",
+    "#2ca02c",
+    "#ff7f0e",
+    "#9467bd",
+    "#8c564b",
+    "#e377c2",
+    "#7f7f7f",
+    "#bcbd22",
+    "#17becf"
+  ]
+}

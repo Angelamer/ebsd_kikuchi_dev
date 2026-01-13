@@ -1,0 +1,24 @@
+name: cnmf-workflow
+channels:
+  - conda-forge
+  - pytorch
+  - defaults
+dependencies:
+  - python=3.10
+  - numpy
+  - pandas
+  - matplotlib
+  - scikit-learn
+  - scipy
+  - scikit-image
+  - pillow
+  - tqdm
+  - opencv
+  - pytorch
+  - cpuonly  # remove if you want CUDA-enabled PyTorch
+  - pip
+  - pip:
+      - constrainedmf
+      - progress
+      - kikuchipy
+      - orix

@@ -1,0 +1,129 @@
+{
+  "subsection": "n144_sub134",
+  "n_samples": 984,
+  "pca_optimal_n": 8,
+  "pca_n_components": 67,
+  "best_window": {
+    "1": {
+      "cluster": 1,
+      "center_loc": [
+        89,
+        243
+      ],
+      "center_indice": 48,
+      "window_points": [
+        6,
+        47,
+        88,
+        7,
+        48,
+        89,
+        8,
+        49,
+        90
+      ],
+      "window_mean": 8.008280527515646,
+      "window_variance": 0.04633447298947958,
+      "metric": 8.054615000505127,
+      "w1": 1,
+      "w2": 1
+    },
+    "2": {
+      "cluster": 2,
+      "center_loc": [
+        109,
+        243
+      ],
+      "center_indice": 68,
+      "window_points": [
+        26,
+        67,
+        108,
+        27,
+        68,
+        109,
+        28,
+        69,
+        110
+      ],
+      "window_mean": 6.4125049797542655,
+      "window_variance": 0.3297016810620955,
+      "metric": 6.742206660816361,
+      "w1": 1,
+      "w2": 1
+    },
+    "4": {
+      "cluster": 4,
+      "center_loc": [
+        94,
+        251
+      ],
+      "center_indice": 381,
+      "window_points": [
+        339,
+        380,
+        421,
+        340,
+        381,
+        422,
+        341,
+        382,
+        423
+      ],
+      "window_mean": 7.443554716547159,
+      "window_variance": 0.2143223677941792,
+      "metric": 7.657877084341338,
+      "w1": 1,
+      "w2": 1
+    },
+    "5": {
+      "cluster": 5,
+      "center_loc": [
+        89,
+        255
+      ],
+      "center_indice": 540,
+      "window_points": [
+        498,
+        539,
+        580,
+        499,
+        540,
+        581,
+        500,
+        541,
+        582
+      ],
+      "window_mean": 8.059859854988451,
+      "window_variance": 2.156841346103195e-06,
+      "metric": 8.059862011829797,
+      "w1": 1,
+      "w2": 1
+    },
+    "7": {
+      "cluster": 7,
+      "center_loc": [
+        119,
+        250
+      ],
+      "center_indice": 365,
+      "window_points": [
+        323,
+        364,
+        405,
+        324,
+        365,
+        406,
+        325,
+        366,
+        407
+      ],
+      "window_mean": 7.700161262388885,
+      "window_variance": 1.568744871943246,
+      "metric": 9.26890613433213,
+      "w1": 1,
+      "w2": 1
+    }
+  },
+  "nmi": 0.328517127276163
+}

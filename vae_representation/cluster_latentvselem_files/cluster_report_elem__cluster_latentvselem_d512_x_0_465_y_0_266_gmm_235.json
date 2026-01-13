@@ -1,0 +1,22 @@
+{
+  "method": "kmeans",
+  "k": 3,
+  "n_points": 123690,
+  "element_mode": "single",
+  "single_element": "O",
+  "weights": null,
+  "figure": "cluster_latentvselem_files/cluster_latent_elem__cluster_latentvselem_d512_x_0_465_y_0_266_gmm_235.pdf",
+  "assignments_csv": "cluster_latentvselem_files/cluster_assignments_elem__cluster_latentvselem_d512_x_0_465_y_0_266_gmm_235.csv",
+  "cluster_colors": [
+    "#d62728",
+    "#1f77b4",
+    "#2ca02c",
+    "#ff7f0e",
+    "#9467bd",
+    "#8c564b",
+    "#e377c2",
+    "#7f7f7f",
+    "#bcbd22",
+    "#17becf"
+  ]
+}

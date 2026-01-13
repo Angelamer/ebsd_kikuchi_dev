@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "partitions": 4,
+      "n_side": 2,
+      "n_subsections": 4,
+      "mean_nmi": 0.045564660116734094,
+      "valid_subsections": 4,
+      "mean_pca_k": 30.0
+    },
+    {
+      "partitions": 9,
+      "n_side": 3,
+      "n_subsections": 9,
+      "mean_nmi": 0.04935833257316326,
+      "valid_subsections": 9,
+      "mean_pca_k": 28.11111111111111
+    },
+    {
+      "partitions": 25,
+      "n_side": 5,
+      "n_subsections": 25,
+      "mean_nmi": 0.04754142583832336,
+      "valid_subsections": 25,
+      "mean_pca_k": 21.88
+    },
+    {
+      "partitions": 49,
+      "n_side": 7,
+      "n_subsections": 49,
+      "mean_nmi": 0.04349897922898883,
+      "valid_subsections": 49,
+      "mean_pca_k": 16.591836734693878
+    },
+    {
+      "partitions": 81,
+      "n_side": 9,
+      "n_subsections": 81,
+      "mean_nmi": 0.054644273221318394,
+      "valid_subsections": 81,
+      "mean_pca_k": 12.530864197530864
+    },
+    {
+      "partitions": 100,
+      "n_side": 10,
+      "n_subsections": 100,
+      "mean_nmi": 0.05812361471481216,
+      "valid_subsections": 100,
+      "mean_pca_k": 10.03
+    },
+    {
+      "partitions": 144,
+      "n_side": 12,
+      "n_subsections": 144,
+      "mean_nmi": 0.15743713688945926,
+      "valid_subsections": 144,
+      "mean_pca_k": 6.430555555555555
+    },
+    {
+      "partitions": 225,
+      "n_side": 15,
+      "n_subsections": 225,
+      "mean_nmi": 0.2436463129013043,
+      "valid_subsections": 222,
+      "mean_pca_k": 5.297297297297297
+    },
+    {
+      "partitions": 400,
+      "n_side": 20,
+      "n_subsections": 400,
+      "mean_nmi": 0.24136349325548856,
+      "valid_subsections": 393,
+      "mean_pca_k": 4.1603053435114505
+    },
+    {
+      "partitions": 625,
+      "n_side": 25,
+      "n_subsections": 625,
+      "mean_nmi": 0.19200760889684812,
+      "valid_subsections": 596,
+      "mean_pca_k": 3.5
+    },
+    {
+      "partitions": 900,
+      "n_side": 30,
+      "n_subsections": 900,
+      "mean_nmi": 0.16587279163894114,
+      "valid_subsections": 841,
+      "mean_pca_k": 3.332936979785969
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "subsection": "n225_sub02",
+  "n_samples": 561,
+  "pca_optimal_n": 14,
+  "pca_n_components": 60,
+  "best_window": {
+    "0": {
+      "cluster": 0,
+      "center_loc": [
+        80,
+        7
+      ],
+      "center_indice": 245,
+      "window_points": [
+        211,
+        244,
+        277,
+        212,
+        245,
+        278,
+        213,
+        246,
+        279
+      ],
+      "window_mean": 7.704218253331447,
+      "window_variance": 0.018278484587109255,
+      "metric": 7.722496737918557,
+      "w1": 1,
+      "w2": 1
+    },
+    "1": {
+      "cluster": 1,
+      "center_loc": [
+        92,
+        6
+      ],
+      "center_indice": 224,
+      "window_points": [
+        190,
+        223,
+        256,
+        191,
+        224,
+        257,
+        192,
+        225,
+        258
+      ],
+      "window_mean": 6.324510048055092,
+      "window_variance": 3.3411279251081686e-10,
+      "metric": 6.324510048389206,
+      "w1": 1,
+      "w2": 1
+    },
+    "2": {
+      "cluster": 2,
+      "center_loc": [
+        67,
+        7
+      ],
+      "center_indice": 232,
+      "window_points": [
+        198,
+        231,
+        264,
+        199,
+        232,
+        265,
+        200,
+        233,
+        266
+      ],
+      "window_mean": 5.916066397238933,
+      "window_variance": 6.772342058113054e-12,
+      "metric": 5.9160663972457055,
+      "w1": 1,
+      "w2": 1
+    },
+    "3": {
+      "cluster": 3,
+      "center_loc": [
+        81,
+        1
+      ],
+      "center_indice": 48,
+      "window_points": [
+        14,
+        47,
+        80,
+        15,
+        48,
+        81,
+        16,
+        49,
+        82
+      ],
+      "window_mean": 6.782193201949734,
+      "window_variance": 1.4634102066371282e-09,
+      "metric": 6.782193203413144,
+      "w1": 1,
+      "w2": 1
+    },
+    "5": {
+      "cluster": 5,
+      "center_loc": [
+        88,
+        7
+      ],
+      "center_indice": 253,
+      "window_points": [
+        219,
+        252,
+        285,
+        220,
+        253,
+        286,
+        221,
+        254,
+        287
+      ],
+      "window_mean": 6.082742869329988,
+      "window_variance": 4.619785423457272e-11,
+      "metric": 6.082742869376186,
+      "w1": 1,
+      "w2": 1
+    },
+    "6": {
+      "cluster": 6,
+      "center_loc": [
+        85,
+        15
+      ],
+      "center_indice": 514,
+      "window_points": [
+        480,
+        513,
+        546,
+        481,
+        514,
+        547,
+        482,
+        515,
+        548
+      ],
+      "window_mean": 7.070952537344512,
+      "window_variance": 2.786559231464097e-09,
+      "metric": 7.0709525401310716,
+      "w1": 1,
+      "w2": 1
+    },
+    "8": {
+      "cluster": 8,
+      "center_loc": [
+        97,
+        1
+      ],
+      "center_indice": 64,
+      "window_points": [
+        30,
+        63,
+        96,
+        31,
+        64,
+        97,
+        32,
+        65,
+        98
+      ],
+      "window_mean": 3.6055506511028117,
+      "window_variance": 1.5568704337370053e-13,
+      "metric": 3.6055506511029676,
+      "w1": 1,
+      "w2": 1
+    },
+    "10": {
+      "cluster": 10,
+      "center_loc": [
+        71,
+        13
+      ],
+      "center_indice": 434,
+      "window_points": [
+        400,
+        433,
+        466,
+        401,
+        434,
+        467,
+        402,
+        435,
+        468
+      ],
+      "window_mean": 7.407464147321635,
+      "window_variance": 0.2784600890471418,
+      "metric": 7.685924236368777,
+      "w1": 1,
+      "w2": 1
+    },
+    "11": {
+      "cluster": 11,
+      "center_loc": [
+        91,
+        2
+      ],
+      "center_indice": 91,
+      "window_points": [
+        57,
+        90,
+        123,
+        58,
+        91,
+        124,
+        59,
+        92,
+        125
+      ],
+      "window_mean": 6.324508230890001,
+      "window_variance": 6.946890516867299e-11,
+      "metric": 6.32450823095947,
+      "w1": 1,
+      "w2": 1
+    }
+  },
+  "nmi": 0.0734178039242089
+}

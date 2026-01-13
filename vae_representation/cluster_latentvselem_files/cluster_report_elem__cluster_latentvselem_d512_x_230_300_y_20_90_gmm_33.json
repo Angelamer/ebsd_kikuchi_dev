@@ -1,0 +1,26 @@
+{
+  "method": "gmm",
+  "k": 2,
+  "scores": {
+    "criterion": "bic",
+    "value": -61023.54440051414
+  },
+  "n_points": 4900,
+  "element_mode": "single",
+  "single_element": "Fe",
+  "weights": null,
+  "figure": "cluster_latentvselem_files/cluster_latent_elem__cluster_latentvselem_d512_x_230_300_y_20_90_gmm_33.png",
+  "assignments_csv": "cluster_latentvselem_files/cluster_assignments_elem__cluster_latentvselem_d512_x_230_300_y_20_90_gmm_33.csv",
+  "cluster_colors": [
+    "#d62728",
+    "#1f77b4",
+    "#2ca02c",
+    "#ff7f0e",
+    "#9467bd",
+    "#8c564b",
+    "#e377c2",
+    "#7f7f7f",
+    "#bcbd22",
+    "#17becf"
+  ]
+}

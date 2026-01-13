@@ -1,0 +1,23 @@
+{
+  "csv": "20min_element_map_valid.csv",
+  "out_png": "./out_rgb_element_map/rgb_Fe-Al-O_x0-494_y0-265_per_channel_roi_gamma1.png",
+  "x_range": [
+    0,
+    494
+  ],
+  "y_range": [
+    0,
+    265
+  ],
+  "channels": {
+    "R": "Fe",
+    "G": "Al",
+    "B": "O"
+  },
+  "norm": "per_channel_roi",
+  "clip_nonneg": false,
+  "gamma": 1.0,
+  "nearest_fill": false,
+  "roi_pixels": 131670,
+  "present_pixels": 131670
+}
