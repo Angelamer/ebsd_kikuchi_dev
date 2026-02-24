@@ -1,0 +1,128 @@
+{
+  "paths": {
+    "out_root": "simulated_sampling_nickel_t3"
+  },
+  "files": {
+    "model_bundle": "umap_ni_sim_ipf.joblib",
+    "di_csv": "di_results.csv",
+    "di_with_umap_csv": "di_results_with_umap.csv"
+  },
+  "shared": {
+    "sampling": {
+      "method": "cubochoric",
+      "resolution": 3
+    },
+    "geometry": {
+      "energy": 20,
+      "sample_tilt": 70,
+      "pc": [0.4198, 0.2136, 0.5015]
+    },
+    "mask": {
+      "use_circular_mask": true,
+      "kind": "circular",
+      "invert": false
+    }
+  },
+  "sampling_train_umap_ipf": {
+    "umap": {
+      "n_components": 24,
+      "n_neighbors": 30,
+      "min_dist": 0.05,
+      "metric": "cosine",
+      "random_state": 0
+    },
+    "image": {
+      "mode": "L",
+      "per_image_norm": true,
+      "resize_to": null
+    },
+    "export_experimental_png": true,
+    "ipf_directions": ["x", "y", "z"]
+  },
+
+  "embed_experi_index": {
+    "run_id": "umap_run4",
+    "model_override": "models/umap_retrained_umap_run4.joblib",
+    "topk": 5,
+    "use_ncc_refine": true,
+    "ncc_eps": 1e-08,
+    "dist_reject_quantile": 0.98,
+    "dist_reject_abs": null,
+    "save_ipf": true,
+    "ipf_directions": ["x", "y", "z"],
+    "save_dist": true,
+    "save_spatial_deviation": true,
+    "reliability": {
+    "enabled": true,
+    "save_maps": true,
+
+    "t_agree": 0.6,
+    "agree_kernel": 3,
+    "mis_neighbor": "8",
+    "tmean_quantile": 0.6,
+
+    "alpha": 12.0,
+    "beta": 12.0,
+    "gamma": 0.5,
+    "delta": 8.0,
+
+    "r_quantile": 0.6,
+    "dist_quantile": 0.7,
+    "eta": 8.0,
+    "eps": 1e-8
+  }
+  },
+  
+  "umap_sampling_retrain": {
+    "run_id": "umap_run4",
+    "roi": {
+      "x": [0, 74],
+      "y": [0, 54]
+    },
+    "umap": {
+      "n_components": 24,
+      "n_neighbors": 30,
+      "min_dist": 0.05,
+      "metric": "cosine",
+      "random_state": 0
+    },
+    "topk": 5,
+    "use_ncc_refine": true,
+    "ncc_eps": 1e-08,
+    "save_ipf": true,
+    "ipf_directions": ["x", "y", "z"],
+    "reliability": {
+    "use_filter": true,
+    "r_quantile": 0.6,
+
+    "t_agree": 0.6,
+    "agree_kernel": 3,
+    "mis_neighbor": "8",
+
+    "tmean_quantile": 0.6,
+
+    "alpha": 12.0,
+    "beta": 12.0,
+    "gamma": 0.5,
+    "delta": 8.0,
+    "dist_quantile": 0.7,
+    "eta": 8.0,
+
+    "eps": 1e-8,
+
+    "save_maps": true}
+  },
+  "roi_misorientation_report": {
+    "run_id": "umap_run4",
+    "roi": {
+      "x": [0, 74],
+      "y": [0, 54]
+    },
+    "bins": 60
+  },
+  "di_processing": {
+    "keep_n": 20,
+    "metric": "ncc",
+    "signal_mask_kind": "circular"
+  }
+}
