@@ -36,6 +36,34 @@ KEEP_N = SCRIPT_CFG.get("keep_n", 20)
 METRIC = SCRIPT_CFG.get("metric", "ncc")
 SIGNAL_MASK_KIND = SCRIPT_CFG.get("signal_mask_kind", "circular")
 
+def _get_di_candidate_indices(xmap):
+    """
+    Try to extract top-k dictionary/simulation indices from xmap across kikuchipy/orix versions.
+    Expected output shape: (Npix, K)
+    """
+    # direct attributes first
+    for name in ("simulation_indices", "dictionary_indices", "match_indices", "indices"):
+        if hasattr(xmap, name):
+            arr = np.asarray(getattr(xmap, name))
+            if arr.ndim >= 2:
+                arr = arr.reshape(arr.shape[0], -1)
+                return arr.astype(np.int64, copy=False)
+
+    # property dict-like container on CrystalMap
+    prop = getattr(xmap, "prop", None)
+    if prop is not None:
+        for name in ("simulation_indices", "dictionary_indices", "match_indices", "indices"):
+            try:
+                if name in prop:
+                    arr = np.asarray(prop[name])
+                    if arr.ndim >= 2:
+                        arr = arr.reshape(arr.shape[0], -1)
+                        return arr.astype(np.int64, copy=False)
+            except Exception:
+                continue
+
+    return None
+
 
 def main():
     # Load experimental dataset
@@ -98,6 +126,19 @@ def main():
     )
 
     print("[DI] mean best-score:", float(xmap.scores[:, 0].mean()))
+    di_scores = np.asarray(xmap.scores, dtype=np.float32)
+    if di_scores.ndim == 1:
+        di_scores = di_scores.reshape(-1, 1)
+    di_indices = _get_di_candidate_indices(xmap)
+    if di_indices is None:
+        print("[Warn] Could not extract top-k dictionary indices from xmap. "
+              "CSV will contain score columns but idx columns may be NaN.")
+    else:
+        # Ensure same first dimension as scores if possible
+        if di_indices.shape[0] != di_scores.shape[0]:
+            print(f"[Warn] dict_idx array shape mismatch: idx={di_indices.shape}, scores={di_scores.shape}. "
+                  "Ignoring idx export.")
+            di_indices = None
 
     # Save xmap (h5 + ang) to temp + also copy one into OUT_DIR for traceability
     temp_dir = tempfile.mkdtemp() + "/"
@@ -148,23 +189,68 @@ def main():
 
     rows = []
     idx = 0
+    k_scores = di_scores.shape[1]
+    k_idx = di_indices.shape[1] if di_indices is not None else 0
+    k_export = int(min(int(KEEP_N), int(k_scores), int(k_idx) if di_indices is not None else int(k_scores)))
+
     for y in range(ny):
         for x in range(nx):
             phi1, Phi, phi2 = map(float, euler_deg[idx])
-            rows.append(dict(
+            row = dict(
                 x=int(x),
                 y=int(y),
                 di_phi1=phi1,
                 di_Phi=Phi,
                 di_phi2=phi2,
-                di_score=float(xmap.scores[idx, 0]),
-            ))
+            )
+
+            # Export top-k idx/score pairs as di_1idx, di_1score, ...
+            for k in range(k_export):
+                row[f"di_{k+1}score"] = float(di_scores[idx, k])
+                if di_indices is not None:
+                    row[f"di_{k+1}idx"] = int(di_indices[idx, k])
+                else:
+                    row[f"di_{k+1}idx"] = np.nan
+
+            # Keep backward-compatible alias for best score
+            row["di_score"] = float(di_scores[idx, 0])
+
+            rows.append(row)
             idx += 1
 
     df = pd.DataFrame(rows)
     out_csv = OUT_DIR / FILE_CFG.get("di_csv", "di_results.csv")
     df.to_csv(out_csv, index=False)
     print(f"[Saved] {out_csv}")
+
+    # Save top-1 score map and top-1 dict_idx map (if available)
+    score1_img = di_scores[:, 0].reshape(ny, nx)
+    fig_s = plt.figure(figsize=(10, 8))
+    ax_s = fig_s.add_subplot(111)
+    im_s = ax_s.imshow(score1_img)
+    ax_s.set_title("DI top-1 score map")
+    ax_s.axis("off")
+    fig_s.colorbar(im_s, ax=ax_s, fraction=0.046, pad=0.04)
+    fig_s.tight_layout()
+    out_score_map = OUT_DIR / "di_top1_score_map.png"
+    fig_s.savefig(out_score_map, dpi=300, bbox_inches="tight")
+    plt.close(fig_s)
+    print(f"[Saved] {out_score_map}")
+
+    if di_indices is not None:
+        idx1_img = di_indices[:, 0].reshape(ny, nx)
+        fig_i = plt.figure(figsize=(10, 8))
+        ax_i = fig_i.add_subplot(111)
+        im_i = ax_i.imshow(idx1_img)
+        ax_i.set_title("DI top-1 dictionary index map")
+        ax_i.axis("off")
+        fig_i.colorbar(im_i, ax=ax_i, fraction=0.046, pad=0.04)
+        fig_i.tight_layout()
+        out_idx_map = OUT_DIR / "di_top1_dict_idx_map.png"
+        fig_i.savefig(out_idx_map, dpi=300, bbox_inches="tight")
+        plt.close(fig_i)
+        print(f"[Saved] {out_idx_map}")
+
     print("Done.")
 
 

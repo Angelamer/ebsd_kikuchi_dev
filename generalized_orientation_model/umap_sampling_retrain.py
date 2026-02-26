@@ -37,7 +37,10 @@ UMAP_N_NEIGHBORS = int(SCRIPT_CFG.get("umap", {}).get("n_neighbors", 30))
 UMAP_MIN_DIST = float(SCRIPT_CFG.get("umap", {}).get("min_dist", 0.05))
 UMAP_METRIC = str(SCRIPT_CFG.get("umap", {}).get("metric", "cosine"))
 RANDOM_STATE = int(SCRIPT_CFG.get("umap", {}).get("random_state", 0))
-
+SSUP = bool(SCRIPT_CFG.get("umap", {}).get("semi_supervised", False))
+TARGET_WEIGHT = float(SCRIPT_CFG.get("umap", {}).get("target_weight", 0.5))
+TARGET_METRIC = str(SCRIPT_CFG.get("umap", {}).get("target_metric", "euclidean"))
+TARGET_REP = str(SCRIPT_CFG.get("umap", {}).get("target_rep", "rotvec")).lower()
 # indexing used ONLY for reliability computation (sim-only latent NN)
 TOPK = int(SCRIPT_CFG.get("topk", 10))
 USE_NCC_REFINE = bool(SCRIPT_CFG.get("use_ncc_refine", False))
@@ -63,8 +66,9 @@ ETA = float(REL_CFG.get("eta", 8.0))
 
 EPS = float(REL_CFG.get("eps", 1e-8))
 SAVE_REL_MAPS = bool(REL_CFG.get("save_maps", True))
-
-
+MAX_PER_GRAIN = int(REL_CFG.get("max_per_grain", 10))
+MIN_PER_GRAIN = int(REL_CFG.get("min_per_grain", 1))
+SCATTER_IPF_DIR = str(SCRIPT_CFG.get("scatter_ipf_direction", "x")).lower()
 # =========================
 # Helpers
 # =========================
@@ -118,7 +122,22 @@ def misorientation_deg_quat(q1, q2):
     """
     q_rel = quat_mul(quat_inv(q1), q2)
     return quat_angle_deg(q_rel).astype(np.float32)
-
+def rotations_to_target_y(R: Rotation, rep: str) -> np.ndarray:
+    rep = str(rep).lower()
+    if rep == "rotvec":
+        ax = R.to_axes_angles()
+        axis = np.asarray(ax.axis.data, dtype=np.float32)
+        ang = np.asarray(ax.angle, dtype=np.float32)
+        return (axis * ang[:, None]).astype(np.float32)
+    if rep == "euler":
+        y = np.asarray(R.to_euler(degrees=True), dtype=np.float32)
+        if y.ndim == 3:
+            y = y[:, 0, :]
+        return y.astype(np.float32)
+    if rep == "quat":
+        q = np.asarray(R.data, dtype=np.float32).reshape(-1, 4)
+        return q.astype(np.float32)
+    raise ValueError(f"Unsupported target_rep={rep}. Use rotvec/euler/quat.")
 def build_circular_mask(det_shape, kind="circular", invert=False):
     m = kp.filters.Window(kind, det_shape).astype(bool)
     return (~m) if invert else m
@@ -218,7 +237,34 @@ def compute_reliability(m_lat, m_ncc, mean_mis, agree,
     S_agr = sigmoid(delta * (agree - T_agree))
     S_spatial = S_mis * S_agr
     return (S_match * S_spatial).astype(np.float32)
+def cap_selected_per_grain(idx_final, score, preselect_mask,
+                           max_per_grain=10, min_per_grain=1):
+    """
+    idx_final: (N,) int dict indices (grain proxy)
+    score:     (N,) float reliability score (higher is better)
+    preselect_mask: (N,) bool mask after R-threshold etc.
+    Returns:
+      keep2: (N,) bool after per-grain cap
+    """
+    N = len(idx_final)
+    keep2 = np.zeros(N, dtype=bool)
 
+    # group indices that are already preselected
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for i in range(N):
+        if preselect_mask[i] and np.isfinite(score[i]):
+            groups[int(idx_final[i])].append(i)
+
+    # cap each group
+    for g, inds in groups.items():
+        if len(inds) < int(min_per_grain):
+            continue
+        inds_sorted = sorted(inds, key=lambda k: float(score[k]), reverse=True)
+        for k in inds_sorted[:int(max_per_grain)]:
+            keep2[k] = True
+
+    return keep2
 def save_map_png(arr, out_path: Path, title: str, vmin=None, vmax=None, add_colorbar=True):
     fig = plt.figure(figsize=(8, 6))
     ax = fig.add_subplot(111)
@@ -345,16 +391,29 @@ def main():
     R_flat = R_map.reshape(-1)
 
     # Threshold by quantile
+        # Threshold by quantile (preselect)
     thr = None
     if USE_RELIABILITY_FILTER:
         finite_R = R_flat[np.isfinite(R_flat)]
         if finite_R.size == 0:
-            keep = np.ones_like(R_flat, dtype=bool)
+            preselect = np.ones_like(R_flat, dtype=bool)
         else:
             thr = float(np.quantile(finite_R, R_QUANTILE))
-            keep = np.isfinite(R_flat) & (R_flat >= thr)
+            preselect = np.isfinite(R_flat) & (R_flat >= thr)
     else:
-        keep = np.ones_like(R_flat, dtype=bool)
+        preselect = np.ones_like(R_flat, dtype=bool)
+
+    # ---- per-grain cap using dict_idx as grain proxy ----
+    keep = cap_selected_per_grain(
+        idx_final=idx_final_base,
+        score=R_flat,
+        preselect_mask=preselect,
+        max_per_grain=MAX_PER_GRAIN,
+        min_per_grain=MIN_PER_GRAIN,
+    )
+
+    print(f"[Cap] max_per_grain={MAX_PER_GRAIN}, min_per_grain={MIN_PER_GRAIN} "
+          f"preselect={preselect.sum()}/{len(preselect)} -> keep={keep.sum()}/{len(keep)}")
 
     X_roi_good = X_roi[keep]
     coords_good = [c for k, c in zip(keep.tolist(), coords) if k]
@@ -368,11 +427,13 @@ def main():
     df_s = pd.DataFrame({
         "x": [c[0] for c in coords],
         "y": [c[1] for c in coords],
+        "dict_idx": idx_final_base.astype(np.int64),
         "R": R_flat.astype(np.float32),
         "m_lat": m_lat.astype(np.float32),
         "m_ncc": m_ncc.astype(np.float32),
         "agree": agree_map.reshape(-1).astype(np.float32),
         "mean_mis_deg": mean_mis_map.reshape(-1).astype(np.float32),
+        "preselect": preselect.astype(bool),
         "selected": keep.astype(bool),
     })
     df_s.to_csv(sampling_csv, index=False)
@@ -407,7 +468,7 @@ def main():
     scaler = StandardScaler(with_mean=True, with_std=True)
     Xs_all = scaler.fit_transform(X_all)
 
-    um = umap.UMAP(
+    um_kwargs = dict(
         n_components=UMAP_N_COMPONENTS,
         n_neighbors=UMAP_N_NEIGHBORS,
         min_dist=UMAP_MIN_DIST,
@@ -416,7 +477,28 @@ def main():
         transform_seed=RANDOM_STATE,
     )
 
-    Z_all = um.fit_transform(Xs_all)
+    if SSUP:
+        # --- build targets ---
+        # sim labels: true rotations
+        y_sim = rotations_to_target_y(R_sim, TARGET_REP)  # (Nsim, Dy)
+
+        # selected exp pseudo-labels: from base indexing dict rotation
+        q_sel = q_sim[idx_final_base[keep]]               # (Nsel,4) scalar-first
+        R_sel = Rotation(q_sel)
+        y_exp = rotations_to_target_y(R_sel, TARGET_REP)  # (Nsel, Dy)
+
+        y_all = np.vstack([y_sim, y_exp]).astype(np.float32)
+
+        um = umap.UMAP(
+            **um_kwargs,
+            target_metric=TARGET_METRIC,
+            target_weight=TARGET_WEIGHT,
+        )
+        Z_all = um.fit_transform(Xs_all, y=y_all)
+    else:
+        um = umap.UMAP(**um_kwargs)
+        Z_all = um.fit_transform(Xs_all)
+    
     Z_sim = Z_all[:len(X_sim)]
     Z_exp_used = Z_all[len(X_sim):]
 
@@ -429,8 +511,35 @@ def main():
     out_sc = OUT_DIR / f"scatter_selectedexp_{RUN_ID}_pca3_of_umap{UMAP_N_COMPONENTS}.png"
     fig2 = plt.figure(figsize=(8, 6))
     ax2 = fig2.add_subplot(111, projection="3d")
-    ax2.scatter(V_sim[:, 0], V_sim[:, 1], V_sim[:, 2], s=1, alpha=0.15)
-    ax2.scatter(V_exp[:, 0], V_exp[:, 1], V_exp[:, 2], s=10, alpha=0.9)
+    # ax2.scatter(V_sim[:, 0], V_sim[:, 1], V_sim[:, 2], s=1, alpha=0.15)
+    # idx_sel = idx_final_base[keep].astype(np.int32)
+    # ax2.scatter(V_exp[:, 0], V_exp[:, 1], V_exp[:, 2],
+    #         s=12, c=idx_sel, cmap="tab20", alpha=0.9)
+    # # ax2.scatter(V_exp[:, 0], V_exp[:, 1], V_exp[:, 2], s=10, alpha=0.9)
+    from orix import plot
+    from orix.vector import Vector3d
+
+    def direction_to_vector(direction: str):
+        d = str(direction).lower()
+        if d == "x": return Vector3d.xvector()
+        if d == "y": return Vector3d.yvector()
+        if d == "z": return Vector3d.zvector()
+        raise ValueError("direction must be x/y/z")
+
+    pg = bundle.get("point_group", None)
+    if pg is None:
+        raise KeyError("Base model bundle missing 'point_group' needed for IPF coloring.")
+
+    # selected ROI rotations from base indexing
+    q_sel = q_sim[idx_final_base[keep]]                 # (Nsel,4)
+    R_sel = Rotation(q_sel)
+
+    # choose IPF direction (use x as default; you can parametrize)
+    ckey = plot.IPFColorKeyTSL(pg, direction=direction_to_vector(SCATTER_IPF_DIR))
+    rgb_sel = ckey.orientation2color(R_sel)             # (Nsel,3) in [0,1]
+
+    ax2.scatter(V_sim[:, 0], V_sim[:, 1], V_sim[:, 2], s=1, alpha=0.12)              # sim cloud
+    ax2.scatter(V_exp[:, 0], V_exp[:, 1], V_exp[:, 2], s=16, c=rgb_sel, alpha=0.95)  # selected exp colored by IPF
     ax2.set_title(f"Retrain set — PCA3 of UMAP({UMAP_N_COMPONENTS}) ({RUN_ID})\nselected exp: {X_roi_good.shape[0]}")
     ax2.set_xlabel("PCA1"); ax2.set_ylabel("PCA2"); ax2.set_zlabel("PCA3")
     fig2.tight_layout()
@@ -490,6 +599,10 @@ def main():
             min_dist=UMAP_MIN_DIST,
             metric=UMAP_METRIC,
             random_state=RANDOM_STATE,
+            semi_supervised=SSUP,
+            target_weight=TARGET_WEIGHT,
+            target_metric=TARGET_METRIC,
+            target_rep=TARGET_REP,
         ),
     }
 

@@ -23,6 +23,7 @@ from config_loader import load_config
 # =========================
 CFG = load_config()
 PATH_CFG = CFG.get("paths", {})
+FILE_CFG = CFG.get("files", {})
 SHARED_CFG = CFG.get("shared", {})
 SCRIPT_CFG = CFG.get("sampling_train_umap_ipf", {})
 
@@ -66,6 +67,8 @@ _resize_cfg = SCRIPT_CFG.get("image", {}).get("resize_to", None)
 RESIZE_TO = tuple(_resize_cfg) if _resize_cfg is not None else None
 EXPORT_EXPERIMENTAL_PNG = SCRIPT_CFG.get("export_experimental_png", True)
 IPF_COLORKEY_DIRECTIONS = [str(d).lower() for d in SCRIPT_CFG.get("ipf_directions", ["x", "y", "z"])]
+MODEL_BUNDLE_NAME = FILE_CFG.get("model_bundle", "umap_ni_sim_ipf.joblib")
+MODEL_BUNDLE_ID = Path(MODEL_BUNDLE_NAME).stem
 
 # filename format: Ni_phi1_012p3_Phi_045p6_phi2_078p9.png
 FNAME_RE = re.compile(
@@ -343,20 +346,78 @@ def train_umap_and_plot_ipf(ni):
     # orix Rotation.from_euler expects angles as (phi1, Phi, phi2)
     # pass degrees directly to avoid ambiguity between radians/order args
     R = Rotation.from_euler(eulers_deg, degrees=True)  # (phi1,Phi,phi2)
+    # ---- supervised target y ----
+    SUP = bool(SCRIPT_CFG.get("umap", {}).get("supervised", False))
+    TARGET_WEIGHT = float(SCRIPT_CFG.get("umap", {}).get("target_weight", 0.5))
+    TARGET_METRIC = str(SCRIPT_CFG.get("umap", {}).get("target_metric", "euclidean"))
+    TARGET_REP = str(SCRIPT_CFG.get("umap", {}).get("target_rep", "rotvec")).lower()
 
+    # build y from rotations
+    def rotations_to_target_y(R: Rotation, rep: str) -> np.ndarray:
+        """
+        Build continuous target y for supervised UMAP from orientations.
+        rep:
+        - "rotvec": axis * angle (3D)
+        - "euler":  (phi1, Phi, phi2) degrees (3D)
+        - "quat":   quaternion scalar-first (4D)
+        """
+        rep = str(rep).lower()
+        if rep == "rotvec":
+            ax = R.to_axes_angles()
+            axis = np.asarray(ax.axis.data, dtype=np.float32)   # (N,3)
+            ang = np.asarray(ax.angle, dtype=np.float32)        # (N,)
+            y = axis * ang[:, None]                             # (N,3)
+            return y.astype(np.float32)
+
+        if rep == "euler":
+            y = np.asarray(R.to_euler(degrees=True), dtype=np.float32)
+            if y.ndim == 3:
+                y = y[:, 0, :]
+            return y.astype(np.float32)
+
+        if rep == "quat":
+            q = R.data  # orix Rotation stores scalar-first by default in many versions; you used scalar-first elsewhere
+            q = np.asarray(q, dtype=np.float32).reshape(-1, 4)
+            return q.astype(np.float32)
+
+        raise ValueError(f"Unsupported target_rep={rep}. Use rotvec/euler/quat.")
+
+    y = rotations_to_target_y(R, TARGET_REP) if SUP else None
     # Fit scaler + UMAP
     scaler = StandardScaler(with_mean=True, with_std=True)
     Xs = scaler.fit_transform(X)
 
-    um = umap.UMAP(
-        n_components=UMAP_N_COMPONENTS,
-        n_neighbors=UMAP_N_NEIGHBORS,
-        min_dist=UMAP_MIN_DIST,
-        metric=UMAP_METRIC,
-        random_state=RANDOM_STATE,
-        transform_seed=RANDOM_STATE,
-    )
-    Z = um.fit_transform(Xs)   # Z: (N, 12)
+    # um = umap.UMAP(
+    #     n_components=UMAP_N_COMPONENTS,
+    #     n_neighbors=UMAP_N_NEIGHBORS,
+    #     min_dist=UMAP_MIN_DIST,
+    #     metric=UMAP_METRIC,
+    #     random_state=RANDOM_STATE,
+    #     transform_seed=RANDOM_STATE,
+    # )
+    # Z = um.fit_transform(Xs)   # Z: (N, 12)
+    if SUP:
+        um = umap.UMAP(
+            n_components=UMAP_N_COMPONENTS,
+            n_neighbors=UMAP_N_NEIGHBORS,
+            min_dist=UMAP_MIN_DIST,
+            metric=UMAP_METRIC,
+            random_state=RANDOM_STATE,
+            transform_seed=RANDOM_STATE,
+            target_metric=TARGET_METRIC,
+            target_weight=TARGET_WEIGHT,
+        )
+        Z = um.fit_transform(Xs, y=y)
+    else:
+        um = umap.UMAP(
+            n_components=UMAP_N_COMPONENTS,
+            n_neighbors=UMAP_N_NEIGHBORS,
+            min_dist=UMAP_MIN_DIST,
+            metric=UMAP_METRIC,
+            random_state=RANDOM_STATE,
+            transform_seed=RANDOM_STATE,
+        )
+        Z = um.fit_transform(Xs)
     print("[UMAP] Z shape:", Z.shape)
 
     pca3 = PCA(n_components=3, whiten=False, random_state=RANDOM_STATE)
@@ -377,7 +438,7 @@ def train_umap_and_plot_ipf(ni):
         fig_ck.set_size_inches(4.5, 4.5)
         ax_ck.set_title(f"IPF color key (TSL), dir = {d}")
         fig_ck.tight_layout()
-        ckey_path = FIG_DIR / f"ipf_colorkey_tsl_{d}.png"
+        ckey_path = FIG_DIR / f"ipf_colorkey_tsl_{d}_{MODEL_BUNDLE_ID}.png"
         fig_ck.savefig(ckey_path, dpi=300, bbox_inches="tight")
         plt.close(fig_ck)
         print(f"[Saved] {ckey_path}")
@@ -397,14 +458,14 @@ def train_umap_and_plot_ipf(ni):
     ax.set_title(f"PCA(3) of UMAP({UMAP_N_COMPONENTS}D) — simulated data, IPF-colored")
     # ax.set_xlabel("UMAP-1"); ax.set_ylabel("UMAP-2"); ax.set_zlabel("UMAP-3")
     fig.tight_layout()
-    scatter_path = FIG_DIR / "umap3d_simulated_ni_ipfcolored.png"
+    scatter_path = FIG_DIR / f"umap3d_simulated_ni_ipfcolored_{MODEL_BUNDLE_ID}.png"
     fig.savefig(scatter_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"[Saved] {scatter_path}")
 
     plotly_interactive_scatter(V, eulers_deg, colors,
                            title="PCA(3) of UMAP(12D) — interactive",
-                           save_html=FIG_DIR / "pca3_of_umap12_simulated_ni_interactive.html")
+                           save_html=FIG_DIR / f"pca3_of_umap12_simulated_ni_interactive_{MODEL_BUNDLE_ID}.html")
 
 
     # Save model bundle (keep UMAP structure + embeddings + rotations)
@@ -431,8 +492,12 @@ def train_umap_and_plot_ipf(ni):
             metric=UMAP_METRIC,
             random_state=RANDOM_STATE,
         ),
+        "supervised": SUP,
+        "target_weight": TARGET_WEIGHT,
+        "target_rep": TARGET_REP,
+        "target_metric": TARGET_METRIC,
     }
-    model_path = MODEL_DIR / "umap_ni_sim_ipf.joblib"
+    model_path = MODEL_DIR / MODEL_BUNDLE_NAME
     joblib.dump(bundle, model_path)
     print(f"[Saved model] {model_path}")
 

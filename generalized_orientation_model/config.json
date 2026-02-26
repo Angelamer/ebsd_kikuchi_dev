@@ -1,9 +1,9 @@
 {
   "paths": {
-    "out_root": "simulated_sampling_nickel_t3"
+    "out_root": "simulated_sampling_nickel_t4"
   },
   "files": {
-    "model_bundle": "umap_ni_sim_ipf.joblib",
+    "model_bundle": "umap_ni_sim_ipf_supervised.joblib",
     "di_csv": "di_results.csv",
     "di_with_umap_csv": "di_results_with_umap.csv"
   },
@@ -29,7 +29,11 @@
       "n_neighbors": 30,
       "min_dist": 0.05,
       "metric": "cosine",
-      "random_state": 0
+      "random_state": 0,
+      "supervised": true,
+      "target_weight": 0.5,
+      "target_rep": "rotvec",
+      "target_metric": "euclidean"
     },
     "image": {
       "mode": "L",
@@ -41,32 +45,36 @@
   },
 
   "embed_experi_index": {
-    "run_id": "umap_run4",
-    "model_override": "models/umap_retrained_umap_run4.joblib",
+    "run_id": "umap_run6",
+    "model_override": "models/umap_retrained_umap_run6.joblib",
+
     "topk": 5,
-    "use_ncc_refine": true,
+    "use_ncc_refine": false,
     "ncc_eps": 1e-08,
+
     "dist_reject_quantile": 0.98,
     "dist_reject_abs": null,
+
     "save_ipf": true,
     "ipf_directions": ["x", "y", "z"],
     "save_dist": true,
     "save_spatial_deviation": true,
+
     "reliability": {
     "enabled": true,
     "save_maps": true,
 
-    "t_agree": 0.6,
+    "t_agree": 0.8,
     "agree_kernel": 3,
     "mis_neighbor": "8",
-    "tmean_quantile": 0.6,
+    "tmean_quantile": 0.4,
 
-    "alpha": 12.0,
-    "beta": 12.0,
-    "gamma": 0.5,
-    "delta": 8.0,
+    "alpha": 2.0,
+    "beta": 8.0,
+    "gamma": 0.8,
+    "delta": 12.0,
 
-    "r_quantile": 0.6,
+    "r_quantile": 0.75,
     "dist_quantile": 0.7,
     "eta": 8.0,
     "eps": 1e-8
@@ -74,52 +82,66 @@
   },
   
   "umap_sampling_retrain": {
-    "run_id": "umap_run4",
+    "run_id": "umap_run6",
     "roi": {
       "x": [0, 74],
       "y": [0, 54]
     },
+
     "umap": {
       "n_components": 24,
       "n_neighbors": 30,
       "min_dist": 0.05,
       "metric": "cosine",
-      "random_state": 0
+      "random_state": 0,
+      "semi_supervised": true,
+      "target_rep": "rotvec",
+      "target_metric": "euclidean",
+      "target_weight": 0.3
     },
+
     "topk": 5,
-    "use_ncc_refine": true,
+    "use_ncc_refine": false,
     "ncc_eps": 1e-08,
+
     "save_ipf": true,
     "ipf_directions": ["x", "y", "z"],
+    "scatter_ipf_direction": "x",
+
     "reliability": {
     "use_filter": true,
-    "r_quantile": 0.6,
+    "r_quantile": 0.75,
 
-    "t_agree": 0.6,
+    "t_agree": 0.8,
     "agree_kernel": 3,
     "mis_neighbor": "8",
 
-    "tmean_quantile": 0.6,
+    "tmean_quantile": 0.4,
 
-    "alpha": 12.0,
-    "beta": 12.0,
-    "gamma": 0.5,
-    "delta": 8.0,
+    "alpha": 2.0,
+    "beta": 8.0,
+    "gamma": 0.8,
+    "delta": 12.0,
     "dist_quantile": 0.7,
     "eta": 8.0,
 
     "eps": 1e-8,
 
-    "save_maps": true}
+    "save_maps": true,
+    "max_per_grain": 10,
+    "min_per_grain": 3,
+    "use_semisupervised": true}
   },
+
   "roi_misorientation_report": {
-    "run_id": "umap_run4",
+    "run_id": "umap_run_sim",
     "roi": {
       "x": [0, 74],
       "y": [0, 54]
     },
     "bins": 60
   },
+
   "di_processing": {
     "keep_n": 20,
     "metric": "ncc",

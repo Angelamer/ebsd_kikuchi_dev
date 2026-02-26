@@ -49,7 +49,8 @@ All scripts now read runtime parameters from:
 ### A) `sampling_train_umap_ipf.py`
 
 Purpose:
-- Build simulated dictionary patterns and train the baseline simulated-only UMAP model.
+- Build simulated dictionary patterns and train the baseline UMAP model on simulated data.
+- !Development: supports **supervised UMAP** using orientation labels (`y`) derived from rotations (default target representation: `rotvec`).
 
 Inputs:
 - `kp.data.nickel_ebsd_large()` (used for detector shape and optional experimental PNG export).
@@ -58,6 +59,7 @@ Inputs:
   - Sampling: `SAMPLING_METHOD`, `SAMPLING_RESOLUTION`
   - Geometry: `ENERGY`, `SAMPLE_TILT`, `PC`
   - UMAP: `UMAP_N_COMPONENTS`, `UMAP_N_NEIGHBORS`, `UMAP_MIN_DIST`, `UMAP_METRIC`
+    - supervised options (from config): `supervised`, `target_weight`, `target_rep`
   - Masking: `USE_CIRCULAR_MASK`, `MASK_KIND`
 
 Outputs:
@@ -80,8 +82,9 @@ Call flow:
 3. `export_experimental_patterns_png(...)`
 4. `train_umap_and_plot_ipf(ni)`
    - parse/load PNG features
+   - build supervision target `y` from orientations (default `rotvec`) when supervised mode is enabled
    - `StandardScaler.fit_transform`
-   - `umap.UMAP.fit_transform`
+   - `umap.UMAP.fit_transform(Xs, y=y)` in supervised mode (otherwise unsupervised)
    - `PCA(n_components=3)` for visualization
    - IPF coloring and plotting
    - `joblib.dump(...)`
@@ -92,6 +95,15 @@ Bundle keys (critical):
 - `X_sim`, `Z_sim`, `V_sim`
 - `rotations_sim`, `eulers_deg`
 - `point_group`, `umap_params`
+- supervised metadata:
+  - `supervised`
+  - `target_weight`
+  - `target_rep`
+
+Development improvements in current version:
+- Configurable output model filename via `config.json` (`files.model_bundle`)
+- Configurable IPF colorkey export directions (`x/y/z`)
+- Optional supervised UMAP training using rotation-derived labels (`rotvec` target by default)
 
 ### B) `embed_experi_index.py`
 
